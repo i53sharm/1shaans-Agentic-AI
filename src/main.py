@@ -6,7 +6,14 @@ import os
 import sys
 from dotenv import load_dotenv
 
+
 load_dotenv()
+
+# Add src to path
+sys.path.append('src')
+
+# Import the agent
+from agents.facility_agent import FacilityAgent
 
 class Colors:
     HEADER = '\033[95m'      
@@ -73,8 +80,12 @@ def main():
     # Display welcome banner
     print_banner()
     
-    # TODO: Initialize the agent (we'll add this later)
-    # For now, we'll create a placeholder
+    try:
+        agent = FacilityAgent()
+        print(f"{Colors.GREEN}✓ Agent initialized successfully{Colors.END}\n")
+    except Exception as e:
+        print(f"{Colors.RED}✗ Error initializing agent: {str(e)}{Colors.END}")
+        agent = None
     
     # Conversation history (for maintaining context)
     conversation_history = []

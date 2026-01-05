@@ -24,6 +24,9 @@ from prompts.agent_prompts import (
 # Load environment variables
 load_dotenv()
 
+# Add src to Python path
+sys.path.append('src')
+
 
 class FacilityAgent:
     """
