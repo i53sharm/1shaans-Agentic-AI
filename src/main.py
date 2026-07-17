@@ -1,153 +1,96 @@
 """
-Main entry point for the Agentic Facility AI system.
-This is the user interface layer where users interact with the agent.
+CLI for the Real Estate AI Agent.
 """
 import os
 import sys
 from dotenv import load_dotenv
 
-
 load_dotenv()
-
-# Add src to path
 sys.path.append('src')
 
-# Import the agent
 from agents.facility_agent import FacilityAgent
 
+
 class Colors:
-    HEADER = '\033[95m'      
-    BLUE = '\033[94m'        
-    CYAN = '\033[96m'        
-    GREEN = '\033[92m'       
-    YELLOW = '\033[93m'      
-    RED = '\033[91m'         
+    HEADER = '\033[95m'
+    BLUE = '\033[94m'
+    CYAN = '\033[96m'
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    RED = '\033[91m'
     END = '\033[0m'
-    BOLD = '\033[1m'         
-    UNDERLINE = '\033[4m'   
+    BOLD = '\033[1m'
 
 
 def print_banner():
-    """Display welcome banner when the system starts."""
-    banner = f"""
+    print(f"""
 {Colors.CYAN}{Colors.BOLD}
 ╔═══════════════════════════════════════════════════════════╗
 ║                                                           ║
-║        🏢  AGENTIC FACILITY AI ASSISTANT  🏢              ║
+║         LISTING COPILOT — REAL ESTATE AGENT AI            ║
 ║                                                           ║
-║     Ask questions about buildings, costs, and space       ║
+║     Comps · Pricing · Buyer match · Market · Outreach     ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
 {Colors.END}
 
-{Colors.YELLOW}Available Commands:{Colors.END}
-  • Type your question naturally (e.g., "Why did costs increase?")
-  • {Colors.BOLD}help{Colors.END}     - Show available commands
-  • {Colors.BOLD}clear{Colors.END}    - Clear conversation history
-  • {Colors.BOLD}exit{Colors.END}     - Exit the program
-
-{Colors.GREEN}Ready to help! Ask me anything about your facilities.{Colors.END}
-"""
-    print(banner)
+{Colors.YELLOW}Commands:{Colors.END} help · clear · exit
+{Colors.GREEN}Try:{Colors.END} "Comps for LST-1002" or "2-bed condos under $850k"
+""")
 
 
 def print_help():
-    """Display help information."""
-    help_text = f"""
-{Colors.CYAN}{Colors.BOLD}How to Use:{Colors.END}
+    print(f"""
+{Colors.CYAN}Examples:{Colors.END}
+  • Find 2-bed condos under $850k in Toronto
+  • Run comps and pricing strategy for LST-1002
+  • Which listings are stale and need price cuts?
+  • Match a buyer with $1.2M budget wanting 3+ beds
+  • How is the Toronto market right now?
+""")
 
-{Colors.YELLOW}Ask Natural Questions:{Colors.END}
-  • "Why did occupancy costs increase in Building A?"
-  • "Which buildings have underutilized space?"
-  • "What's the occupancy rate for Building B?"
-  • "Compare costs between Building A and Building C"
-
-{Colors.YELLOW}Commands:{Colors.END}
-  • {Colors.BOLD}help{Colors.END}   - Show this help message
-  • {Colors.BOLD}clear{Colors.END}  - Clear conversation history and start fresh
-  • {Colors.BOLD}exit{Colors.END}   - Exit the program
-
-{Colors.YELLOW}Tips:{Colors.END}
-  • Be specific with building names and time periods
-  • Ask follow-up questions for more detail
-  • The agent can explain its reasoning
-"""
-    print(help_text)
 
 def main():
-    """Main function that runs the CLI interface."""
-    
-    # Display welcome banner
     print_banner()
-    
     try:
         agent = FacilityAgent()
-        print(f"{Colors.GREEN}✓ Agent initialized successfully{Colors.END}\n")
+        print(f"{Colors.GREEN}✓ Agent ready{Colors.END}\n")
     except Exception as e:
-        print(f"{Colors.RED}✗ Error initializing agent: {str(e)}{Colors.END}")
+        print(f"{Colors.RED}✗ Init failed: {e}{Colors.END}")
         agent = None
-    
-    # Conversation history (for maintaining context)
-    conversation_history = []
-    
-    # Main interaction loop
+
+    history = []
     while True:
         try:
-            # Get user input
             user_input = input(f"\n{Colors.BOLD}{Colors.BLUE}You:{Colors.END} ").strip()
-            
-            # Handle empty input
             if not user_input:
                 continue
-            
-            # Handle commands
             if user_input.lower() == 'exit':
-                print(f"\n{Colors.GREEN}Thanks for using Facility AI! Goodbye! 👋{Colors.END}\n")
+                print(f"\n{Colors.GREEN}Goodbye!{Colors.END}\n")
                 break
-            
-            elif user_input.lower() == 'help':
+            if user_input.lower() == 'help':
                 print_help()
                 continue
-            
-            elif user_input.lower() == 'clear':
-                conversation_history = []
+            if user_input.lower() == 'clear':
+                history = []
                 os.system('clear' if os.name == 'posix' else 'cls')
-                print(f"{Colors.GREEN}Conversation history cleared!{Colors.END}")
                 print_banner()
                 continue
-            
-            # Add user input to conversation history
-            conversation_history.append({
-                "role": "user",
-                "content": user_input
-            })
-            
-            # TODO: Send to agent for processing
-            # For now, we'll use a placeholder response
+
+            history.append({"role": "user", "content": user_input})
             print(f"\n{Colors.CYAN}Agent:{Colors.END} ", end="")
-            
             if agent is None:
-                response = "Agent is not initialized. Please restart the application."
+                response = "Agent not initialized."
             else:
-                response = agent.process_query(user_input, conversation_history)
-            
+                result = agent.process_query(user_input, history)
+                response = result.response
             print(response)
-            
-            # Add agent response to conversation history
-            conversation_history.append({
-                "role": "agent",
-                "content": response
-            })
-        
+            history.append({"role": "agent", "content": response})
         except KeyboardInterrupt:
-            # Handle Ctrl+C gracefully
-            print(f"\n\n{Colors.YELLOW}Interrupted. Type 'exit' to quit properly.{Colors.END}")
-            continue
-        
+            print(f"\n{Colors.YELLOW}Type 'exit' to quit.{Colors.END}")
         except Exception as e:
-            # Handle any unexpected errors
-            print(f"\n{Colors.RED}Error: {str(e)}{Colors.END}")
-            print(f"{Colors.YELLOW}Please try again or type 'help' for guidance.{Colors.END}")
+            print(f"\n{Colors.RED}Error: {e}{Colors.END}")
+
 
 if __name__ == "__main__":
     main()

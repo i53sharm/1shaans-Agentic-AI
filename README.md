@@ -1,35 +1,96 @@
-# 🏢 Agentic Facility AI Assistant
+# Listing Copilot — Real Estate Agent AI
 
-> An intelligent AI agent that autonomously analyzes building portfolios, providing data-driven insights and strategic recommendations for facility management decisions.
+> AI copilot for real estate agents: search listings, run comps/CMAs, price strategy, buyer matching, and stale-listing outreach.
 
-**Built with:** Python • LangChain • Ollama • Mistral LLM
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Stack:** Python · FastAPI · React · LangChain · Ollama · optional [RentCast](https://www.rentcast.io/api)
 
 ---
 
-## 📋 Overview
+## Why not Century 21 / MLS directly?
 
-An agentic AI system that demonstrates autonomous planning, multi-tool orchestration, and natural language generation. Unlike traditional chatbots, this agent independently decides which tools to use, executes multi-step analysis workflows, and synthesizes results into actionable recommendations—all grounded in real data to prevent hallucination.
+Century 21 and MLS boards **do not offer a public developer API**. Live MLS data usually requires a brokerage agreement and a **RESO Web API** feed from your board or franchisor.
 
-### ✨ Key Features
+This project uses:
 
-- 🤖 **Autonomous Agent** - Plans and executes multi-step reasoning chains without human intervention
-- 🛠️ **8 Specialized Tools** - Modular analysis capabilities for cost, occupancy, and portfolio metrics
-- 📊 **Portfolio Analysis** - Evaluates entire building portfolios for strategic decision-making
-- 💡 **Data-Grounded Responses** - All insights backed by real numbers, no AI hallucination
-- ⚡ **Fast Performance** - Keyword-based routing with LLM analysis delivers responses in under 2 minutes
-- 🎯 **Strategic Recommendations** - Provides actionable insights for expansion, consolidation, and optimization
+1. **Mock GTA inventory** (default) — 10 realistic listings so the product works offline
+2. **Optional RentCast** — live US sale/rental listings + market data when you set `RENTCAST_API_KEY`
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
+- Hybrid LLM + keyword tool planning
+- 8 agent tools: search, details, comps, market, pricing strategy, buyer match, stale outreach, inventory
+- React dashboard with listing cards, DOM alerts, market temperature
+- Chat copilot with tool-execution visibility
+- FastAPI REST API
 
-- Python 3.9+
-- [Ollama](https://ollama.com/) installed locally
-- Terminal/Command Line access
+---
 
-### Installation
+## Quick Start
+
 ```bash
+# Backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m uvicorn backend.main:app --reload --port 8000
+
+# Frontend (other terminal)
+cd frontend && npm install && npm run dev
+```
+
+Open http://localhost:5173
+
+Requires Ollama + `ollama pull mistral` for full LLM answers (keyword tools still work with fallbacks).
+
+### Live US data (optional)
+
+1. Create a free RentCast API key: https://app.rentcast.io/app/api  
+2. Set `RENTCAST_API_KEY` in `.env`  
+3. Ask for US cities with a 2-letter state, e.g. search tools with `state=TX`
+
+---
+
+## Example questions
+
+- Find 2-bed condos under $850k in Toronto
+- Run comps and pricing strategy for LST-1002
+- Which listings are stale and need price cuts?
+- Match a buyer with $1.2M budget wanting 3+ beds
+- How is the Toronto market right now?
+
+---
+
+## API
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/api/health` | Health + data source |
+| GET | `/api/listings` | Active listings |
+| GET | `/api/market?city=Toronto` | Market overview |
+| GET | `/api/inventory` | Brokerage inventory summary |
+| GET | `/api/tools` | Tool schemas |
+| POST | `/api/chat` | Agent chat |
+
+---
+
+## Project layout
+
+```
+backend/           FastAPI
+frontend/          React + Vite + Tailwind
+src/
+  agents/          FacilityAgent orchestrator (real-estate tools)
+  planner/         Hybrid query planner
+  tools/           real_estate_tools + schemas
+  data/            mock listings + RentCast client
+  prompts/         Agent prompts
+```
+
+---
+
+## License
+
+MIT

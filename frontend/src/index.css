@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-surface-950 text-slate-100 antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-700 rounded-full;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-surface-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl;
+  }
+
+  .stat-card {
+    @apply glass-panel p-5 hover:border-brand-500/30 transition-colors duration-200;
+  }
+}

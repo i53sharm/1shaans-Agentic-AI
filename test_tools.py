@@ -1,72 +1,37 @@
-"""Test the facility tools."""
+"""Smoke test real estate tools (no LLM required)."""
 
 import sys
 sys.path.append('src')
 
-from tools.facility_tools import *
+from tools.real_estate_tools import (
+    execute_tool,
+    search_listings,
+    find_comparable_listings,
+    match_buyer_criteria,
+    find_stale_listings,
+)
+from planner.query_planner import create_keyword_plan
 
-print("=" * 70)
-print("TESTING FACILITY TOOLS")
-print("=" * 70)
+print("=== Real estate tools ===")
+r = search_listings(city="Toronto", max_price=900000, min_beds=2, property_type="Condo")
+assert r["success"] and r["count"] >= 1
+print(f"Search: {r['count']} condos under 900k")
 
-# Test 1: Get building information
-print("\n1. Get Building Information (Building A):")
-result = get_building_information("Building A")
-print(f"   Success: {result['success']}")
-print(f"   Location: {result['data']['location']}")
-print(f"   Size: {result['data']['total_sqft']:,} sqft")
+comps = find_comparable_listings("LST-1002")
+assert comps["success"] and comps["suggested_list_price"] > 0
+print(f"Comps for LST-1002: suggested ${comps['suggested_list_price']:,}")
 
-# Test 2: Get current costs
-print("\n2. Get Current Costs (Building A, Q4 2024):")
-result = get_current_costs("Building A", "Q4 2024")
-print(f"   Success: {result['success']}")
-print(f"   Total Cost: ${result['data']['total_cost']:,}")
-print(f"   Per sqft: ${result['data']['cost_per_sqft']}")
+matches = match_buyer_criteria(max_price=1200000, min_beds=3)
+assert matches["success"]
+print(f"Buyer matches: {matches['match_count']}")
 
-# Test 3: Get cost trends
-print("\n3. Get Cost Trends (Building A):")
-result = get_cost_trends("Building A")
-print(f"   Success: {result['success']}")
-print(f"   Trend: {result['trend_analysis']['trend']}")
-print(f"   Total Change: ${result['trend_analysis']['total_change']:,}")
-print(f"   Percent Change: {result['trend_analysis']['percent_change']}%")
+stale = find_stale_listings(min_dom=30)
+assert stale["success"]
+print(f"Stale listings: {stale['count']}")
 
-# Test 4: Calculate cost change
-print("\n4. Calculate Cost Change (Building A, Q3→Q4):")
-result = calculate_cost_change("Building A", "Q3 2024", "Q4 2024")
-print(f"   Success: {result['success']}")
-print(f"   Change: ${result['total_change']:,} ({result['percent_change']}%)")
-print(f"   Biggest Driver: {result['biggest_driver']} (${result['biggest_driver_change']:,})")
+plan = create_keyword_plan("Run comps for LST-1002")
+assert plan["tool_sequence"][0]["tool"] == "find_comparable_listings"
+print("Planner OK:", [s["tool"] for s in plan["tool_sequence"]])
 
-# Test 5: Get occupancy status
-print("\n5. Get Occupancy Status (Building B):")
-result = get_occupancy_status("Building B")
-print(f"   Success: {result['success']}")
-print(f"   Rate: {result['occupancy_rate']}%")
-print(f"   Status: {result['status']}")
-print(f"   Available Desks: {result['available_desks']}")
-
-# Test 6: Find underutilized spaces
-print("\n6. Find Underutilized Spaces (<70%):")
-result = find_underutilized_spaces(70.0)
-print(f"   Success: {result['success']}")
-print(f"   Found: {len(result['underutilized_buildings'])} building(s)")
-for building in result['underutilized_buildings']:
-    print(f"   - {building['building']}: {building['occupancy_rate']}%")
-
-# Test 7: Compare buildings
-print("\n7. Compare Buildings (A vs C on cost):")
-result = compare_building_metrics("Building A", "Building C", "cost")
-print(f"   Success: {result['success']}")
-print(f"   Winner: {result['analysis']['winner']}")
-print(f"   Reason: {result['analysis']['reason']}")
-
-# Test 8: Tool registry
-print("\n8. Available Tools:")
-tools = get_available_tools()
-for tool in tools:
-    print(f"   - {tool}")
-
-print("\n" + "=" * 70)
-print("✅ ALL TOOL TESTS PASSED!")
-print("=" * 70)
+assert execute_tool("get_inventory_summary")["success"]
+print("All tool tests passed")
