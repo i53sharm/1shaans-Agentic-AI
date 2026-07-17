@@ -44,10 +44,10 @@ htmlcov/
 
 # Data files
 *.csv
-*.json
 *.db
 *.sqlite
 
 # Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/tsconfig.tsbuildinfo
